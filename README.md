@@ -249,4 +249,7 @@ version here is out of date or the domain count drops below the figure above.
 <a href="https://github.com/DanielEnki420/DanielEnki420/blob/main/generate_divider.py"><code>divider</code></a>),
 each in a light and a dark variant from one shared palette in
 <a href="https://github.com/DanielEnki420/DanielEnki420/blob/main/theme.py"><code>theme.py</code></a>.
-Nothing is loaded from a third party, so the whole page follows your GitHub theme.</sub>
+Nothing is loaded from a third party, so the whole page follows your GitHub theme.
+Code and graphics in this repo are under the
+<a href="https://github.com/DanielEnki420/DanielEnki420/blob/main/LICENSE">MIT license</a>;
+my name and the <i>Esse quam videri</i> medallion are personal marks, please don't use them as your own logo.</sub>
