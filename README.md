@@ -6,16 +6,17 @@
 
 I build tools that **prove they work instead of just looking healthy** — and run
 them myself, on a Raspberry Pi 5 in my living room: 35 containers, more than
-1,000 automated tests, no cloud, backed up off-site. What I publish is the part that is useful to someone else.
+1,000 automated tests<sup><a href="#where-the-numbers-come-from">1</a></sup>, no cloud, backed up off-site. What I publish is the part that is useful to someone else.
 
 ## Decolab — my homelab, for your Pi
 
 <p align="center"><a href="https://github.com/DanielEnki420/decolab"><img src="https://raw.githubusercontent.com/DanielEnki420/decolab/main/docs/images/dashboard.png" alt="The Decolab dashboard: apps, CPU, RAM, disk, temperatures, monitoring, network and fan of a Raspberry Pi 5" width="80%"></a><br>
-<sub>The Decolab dashboard on a Raspberry Pi 5.</sub></p>
+<sub>The Decolab dashboard on a Raspberry Pi 5 (demo values).</sub></p>
 
-The setup from my living room as a project anyone can install. Backups are
-restored automatically and checked, monitors ask whether each service does its
-job, the defaults are hardened and every release tag is signed. Pi-hole with
+The setup from my living room as a project anyone can install. Every night it
+restores selected service backups on trial and checks them, monitors ask whether
+each service does its job, the defaults are hardened and every release tag is
+signed. Early stage, Raspberry Pi 5 only. Pi-hole with
 Unbound, Prometheus, [Perses](https://perses.dev), Uptime Kuma, Portainer and a
 Samba NAS, optionally Immich and Vaultwarden — all from one plain `KEY=VALUE`
 file. Shell and the Python standard library, no build step, open-source
@@ -23,7 +24,7 @@ software only.
 
 <a href="https://github.com/DanielEnki420/decolab"><b>&rarr; Repository</b></a> ·
 <a href="https://github.com/DanielEnki420/decolab/blob/main/INSTALL.md"><b>&rarr; Install guide</b></a> ·
-<code>Shell</code> <code>Python</code> · MIT or Apache-2.0 · v0.3.0, signed releases
+<code>Shell</code> <code>Python</code> · MIT or Apache-2.0 · <!-- release: decolab -->v0.3.1, signed releases
 
 <table>
 <tr>
@@ -41,7 +42,7 @@ software only.
   serving HTTP 200 with no Docker connection. These checks ask whether a service
   still does its job, not whether it answers — and report to a push monitor that
   turns red on its own when the report stops arriving.</p>
-  <p><code>Shell</code> · MIT</p>
+  <p><code>Shell</code> · MIT · <!-- release: correctness-checks -->v1.0.0</p>
 </td>
 </tr>
 </table>
@@ -66,12 +67,15 @@ Anmeldung.
 
 <a href="https://danielenki420.github.io/ferrum-nova/"><b>&rarr; Play now / Jetzt spielen</b></a> ·
 <a href="https://github.com/DanielEnki420/ferrum-nova"><b>&rarr; Repository</b></a> ·
-<code>Rust</code> <code>Bevy</code> <code>WebAssembly</code> · MIT · v0.1.0
+<code>Rust</code> <code>Bevy</code> <code>WebAssembly</code> · MIT · <!-- release: ferrum-nova -->v0.2.0
 
 ## Growing
 
-Two nutrient calculators, each a single HTML file that works offline; grow data
-stays in the browser. Every feeding plan was checked against the manufacturer's
+Two nutrient calculators, each a single HTML file that works offline. The
+calculations run in the browser and the grow data stays there. Optional, with
+your own Gemini API key: an AI assistant — only then do your question and the
+current readings go to Google. Anonymous usage stats only if you switch them on.
+Every feeding plan was checked against the manufacturer's
 own schedule, names its source, and a test spot-checks the numbers against the
 charts.
 
@@ -118,8 +122,8 @@ charts.
 </td>
 <td valign="top">
   <h3><a href="https://github.com/DanielEnki420/dns-blocklist-builder">dns-blocklist-builder</a></h3>
-  <p>Builds DNS blocklists against disinformation, propaganda, tracking, scams and malware — 11 categories, 1,600+ domains updated weekly, six formats (Pi-hole, AdGuard, dnsmasq, Unbound, hosts, RPZ), six languages. Runs in the browser, offline, no dependencies.</p>
-  <p><a href="https://danielenki420.github.io/dns-blocklist-builder/"><b>&rarr; Live tool</b></a> · <code>HTML</code> · MIT</p>
+  <p>Builds DNS blocklists against disinformation, propaganda, tracking, scams and malware — 11 categories, <!-- count: dns-domains -->2,200+ domains<sup><a href="#where-the-numbers-come-from">2</a></sup> (phishing updated every six hours, malware daily, tracking weekly), six formats (Pi-hole, AdGuard, dnsmasq, Unbound, hosts, RPZ), six languages. Runs in the browser, offline, no dependencies.</p>
+  <p><a href="https://danielenki420.github.io/dns-blocklist-builder/"><b>&rarr; Live tool</b></a> · <code>HTML</code> · MIT; imported lists keep their own terms</p>
 </td>
 </tr>
 <tr>
@@ -132,7 +136,7 @@ charts.
 <td valign="top">
   <h3><a href="https://github.com/DanielEnki420/atmotube-prometheus">atmotube-prometheus</a></h3>
   <p>Reads an Atmotube PRO air sensor over Bluetooth LE and hands particulate matter, VOC, temperature, humidity and pressure to Prometheus. When BlueZ drops half of a split reading, it fetches the gap over a short GATT connection. One Python file, no cloud, no Home Assistant.</p>
-  <p><code>Python</code> · MIT</p>
+  <p><code>Python</code> · MIT · <!-- release: atmotube-prometheus -->v0.1.6</p>
 </td>
 </tr>
 <tr>
@@ -144,7 +148,7 @@ charts.
 </td>
 <td valign="top">
   <h3><a href="https://github.com/DanielEnki420/faktenchecker">faktenchecker</a></h3>
-  <p>An AI-assisted fact-checker in a single HTML file — no backend, no build step, no account. German and English.</p>
+  <p>An AI-assisted fact-checker in a single HTML file — no backend, no build step. German and English. Needs your own Anthropic API key: the claim you check goes from your browser straight to Anthropic's API, which does the checking.</p>
   <p><a href="https://danielenki420.github.io/faktenchecker/"><b>&rarr; Live tool</b></a> · <code>HTML</code> · MIT</p>
 </td>
 </tr>
@@ -176,6 +180,9 @@ charts.
 </tr>
 </table>
 
+<!-- FREIGABE OFFEN (Daniel): Der Olivera-Abschnitt ist ungeprüft übernommen.
+     Status, Zahlen und Verkaufsangaben bitte selbst bestätigen oder ändern;
+     die Qualitätsprüfung vom 1.12.2026 hat daran bewusst nichts geändert. -->
 ## Olivera — built, running, for sale
 
 <table>
@@ -208,13 +215,27 @@ charts.
 </td>
 <td valign="top">
   <h3><a href="https://github.com/DanielEnki420/katzen-analyzer">katzen-analyzer</a></h3>
-  <p>Real-time FFT analysis of cat vocalizations, with AI-assisted interpretation. An entertainment project, and it says so: simple heuristics, not validated bioacoustics.</p>
+  <p>Real-time FFT analysis of cat vocalizations in the browser, with an AI interpretation through your own key for OpenRouter, Groq or Anthropic. An entertainment project, and it says so: simple heuristics, not validated bioacoustics.</p>
   <p><a href="https://danielenki420.github.io/katzen-analyzer/"><b>&rarr; Live tool</b></a> · <code>HTML</code> · Apache-2.0</p>
 </td>
 </tr>
 </table>
 
 Every feature was tested on my two cats. They remain unconvinced.
+
+## Where the numbers come from
+
+1. **35 containers, more than 1,000 automated tests:** measured on my Raspberry
+   Pi on 1 December 2026 — 35 running containers, and 1,165 tests passed in
+   the test suite of my homelab repository, which runs before every push. That
+   repository is private, so these two numbers cannot be checked from outside.
+2. **2,200+ domains:** counted in the lists that
+   [dns-blocklist-builder](https://github.com/DanielEnki420/dns-blocklist-builder)
+   generates ([`lists/manifest.json`](https://github.com/DanielEnki420/dns-blocklist-builder/blob/main/lists/manifest.json)):
+   2,275 domains on 30 November 2026. The number changes with every update.
+
+Versions are the latest releases. A weekly check in this repo reports when a
+version here is out of date or the domain count drops below the figure above.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DanielEnki420/DanielEnki420/main/assets/divider-dark.svg">

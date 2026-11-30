@@ -1,0 +1,58 @@
+name: checks
+
+# Prueft das Profil-README: Python-Syntax, gueltige SVGs, lokale Grafiken,
+# Reproduzierbarkeit der Generatoren, Links und veraltete Versionsangaben.
+# Woechentlich zusaetzlich, weil neue Releases anderer Repos die Angaben
+# hier veralten lassen, ohne dass sich dieses Repo aendert.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: Syntax, SVG, Assets, Reproduzierbarkeit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 --version
+      - name: Python-Syntax, SVG-XML, lokale Verweise
+        run: python3 -B tools/check_repo.py
+      - name: Generatoren erzeugen exakt die eingecheckten Grafiken
+        run: sh tools/check_reproducible.sh
+
+  links:
+    name: Interne und externe Links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B tools/check_links.py
+
+  claims:
+    name: Versions- und Zahlenangaben aktuell
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B tools/check_claims.py
+        env:
+          GH_TOKEN: ${{ github.token }}
