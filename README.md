@@ -180,10 +180,7 @@ charts.
 </tr>
 </table>
 
-<!-- FREIGABE OFFEN (Daniel): Der Olivera-Abschnitt ist ungeprüft übernommen.
-     Status, Zahlen und Verkaufsangaben bitte selbst bestätigen oder ändern;
-     die Qualitätsprüfung vom 1.12.2026 hat daran bewusst nichts geändert. -->
-## Olivera — built, running, for sale
+## Olivera — built, running
 
 <table>
 <tr>
@@ -195,10 +192,8 @@ charts.
 </td>
 <td valign="top">
   <h3>olivera</h3>
-  <p>A platform for leasing olive trees and selling the oil directly: three Next.js apps, four Hono services, PostgreSQL, Stripe, signed lease certificates — ~86,500 lines of TypeScript. Deployed and technically complete, never put into operation (no customers, no revenue). I am selling it; a buyer switches the payment keys to live.</p>
-  <p><a href="https://www.oli-vera.eu"><b>&rarr; Live platform</b></a> ·
-  <a href="https://app.littleexits.com/project/olivera-olive-tree-leasing-platform"><b>&rarr; Little Exits</b></a> ·
-  <a href="https://www.prerevmarket.com/production/olivera"><b>&rarr; PreRevMarket</b></a> · private repo</p>
+  <p>A platform for leasing olive trees and selling the oil directly: three Next.js apps, four Hono services, PostgreSQL, Stripe, signed lease certificates — ~86,500 lines of TypeScript. Deployed and technically complete, not yet in operation (no customers, no revenue).</p>
+  <p><a href="https://www.oli-vera.eu"><b>&rarr; Live platform</b></a> · private repo</p>
 </td>
 </tr>
 </table>
