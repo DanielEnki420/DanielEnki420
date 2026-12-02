@@ -1,7 +1,7 @@
 name: checks
 
 # Prueft das Profil-README: Python-Syntax, gueltige SVGs, lokale Grafiken,
-# Reproduzierbarkeit der Generatoren, Links und veraltete Versionsangaben.
+# Reproduzierbarkeit der Generatoren, Unit-Tests der Werkzeuge, Links und veraltete Versionsangaben.
 # Woechentlich zusaetzlich, weil neue Releases anderer Repos die Angaben
 # hier veralten lassen, ohne dass sich dieses Repo aendert.
 
@@ -30,6 +30,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 --version
+      - name: Unit-Tests der Pruefwerkzeuge (ohne Netzwerk)
+        run: python3 -B -m unittest discover -s tests -v
       - name: Python-Syntax, SVG-XML, lokale Verweise
         run: python3 -B tools/check_repo.py
       - name: Generatoren erzeugen exakt die eingecheckten Grafiken

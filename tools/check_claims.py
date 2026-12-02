@@ -81,8 +81,16 @@ def main():
             print(f"ok    {repo} {version}")
 
     for name, claimed in COUNT.findall(text):
+        if name not in COUNT_SOURCES:
+            errors.append(f"{name}: keine Datenquelle hinterlegt")
+            continue
         url, pick = COUNT_SOURCES[name]
-        actual = pick(get_json(url))
+        try:
+            actual = int(pick(get_json(url)))
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            errors.append(f"{name}: Datenquelle nicht lesbar oder "
+                          f"ungueltig ({url}): {e}")
+            continue
         floor = int(claimed.replace(",", ""))
         if actual < floor:
             errors.append(f"{name}: README sagt {claimed}+, "

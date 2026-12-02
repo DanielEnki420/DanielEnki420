@@ -192,7 +192,7 @@ charts.
 </td>
 <td valign="top">
   <h3>olivera</h3>
-  <p>A platform for leasing olive trees and selling the oil directly: three Next.js apps, four Hono services, PostgreSQL, Stripe, signed lease certificates — ~86,500 lines of TypeScript. Deployed and technically complete, not yet in operation (no customers, no revenue).</p>
+  <p>A platform for leasing olive trees and selling the oil directly: three Next.js apps, four Hono services, PostgreSQL, Stripe, signed lease certificates — ~86,500 lines of TypeScript. Implemented and deployed, but not yet commercially operational (no customers, no revenue).</p>
   <p><a href="https://www.oli-vera.eu"><b>&rarr; Live platform</b></a> · private repo</p>
 </td>
 </tr>

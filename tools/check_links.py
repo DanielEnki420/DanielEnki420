@@ -5,15 +5,16 @@ Intern:  Anker (#...) muessen zu einer Ueberschrift passen; Links und Bilder
          in dieses Repo (raw.githubusercontent.com/.../DanielEnki420/...,
          github.com/.../blob/...) werden gegen die lokale Datei geprueft, damit
          ein PR mit neuen Grafiken nicht an main scheitert.
-Extern:  HEAD, bei Bedarf GET, bis zu drei Versuche. Als defekt gilt ein Link
-         nur, wenn jeder Versuch 404/410 oder einen DNS-Fehler liefert.
-         401/403/429/5xx und Zeitueberschreitungen sind "unbestaetigt": sie
-         werden gemeldet, lassen die Pruefung aber nicht scheitern (manche
-         Seiten sperren Bots).
+Extern:  HEAD, bei Bedarf GET, bis zu drei Versuche.
+Status:  PASS    erreichbar.
+         FAIL    bestaetigt defekt: jeder Versuch 404/410 oder DNS-Fehler.
+         UNKNOWN nicht zuverlaessig pruefbar (401/403/429/5xx, Timeout):
+                 wird deutlich gemeldet, laesst die Pruefung aber nicht
+                 scheitern (manche Seiten sperren Bots).
 
     python3 tools/check_links.py
 
-Exit-Code 0 = keine bestaetigt defekten Links, 1 = mindestens einer.
+Exit-Code 0 = kein FAIL, 1 = mindestens ein FAIL.
 """
 
 import html
@@ -96,58 +97,66 @@ def fetch_status(url):
 
 
 def check_external(url):
-    """'ok', 'broken' oder 'unconfirmed', dazu eine Notiz."""
+    """'PASS', 'FAIL' oder 'UNKNOWN', dazu eine Notiz."""
     results = []
     for attempt in range(ATTEMPTS):
         status, note = fetch_status(url)
         if status is not None and status < 400:
-            return "ok", str(status)
+            return "PASS", str(status)
         results.append((status, note))
         definite = status in (404, 410) or note.startswith("DNS:")
         if not definite and attempt == ATTEMPTS - 1:
             break
         time.sleep(2 * (attempt + 1))
     if all(s in (404, 410) or n.startswith("DNS:") for s, n in results):
-        return "broken", f"{results[-1][0]} {results[-1][1]}".strip()
-    return "unconfirmed", f"{results[-1][0]} {results[-1][1]}".strip()
+        return "FAIL", f"{results[-1][0]} {results[-1][1]}".strip()
+    return "UNKNOWN", f"{results[-1][0]} {results[-1][1]}".strip()
 
 
 def main():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     slugs = heading_slugs(text)
-    rows, broken, unconfirmed = [], 0, 0
+    rows = []
 
     for url in collect(text):
         if url.startswith("#"):
             ok = url[1:] in slugs
-            state, note = ("ok", "Anker") if ok else ("broken", "Anker fehlt")
+            state, note = ("PASS", "Anker") if ok else ("FAIL", "Anker fehlt")
         elif url.startswith("mailto:"):
-            state, note = "ok", "mailto"
+            state, note = "PASS", "mailto"
         elif not urllib.parse.urlparse(url).scheme:
             ok = (ROOT / url.split("#")[0]).exists()
-            state, note = ("ok", "lokal") if ok else ("broken", "Datei fehlt")
+            state, note = ("PASS", "lokal") if ok else ("FAIL", "Datei fehlt")
         elif (path := local_target(url)) is not None:
             ok = (ROOT / path).exists()
-            state, note = (("ok", f"lokal: {path}") if ok
-                           else ("broken", f"Datei fehlt: {path}"))
+            state, note = (("PASS", f"lokal: {path}") if ok
+                           else ("FAIL", f"Datei fehlt: {path}"))
         else:
             state, note = check_external(url)
-        broken += state == "broken"
-        unconfirmed += state == "unconfirmed"
-        mark = {"ok": "ok", "broken": "DEFEKT", "unconfirmed": "unbestaetigt"}
-        rows.append((mark[state], url, note))
-        print(f"{mark[state]:13} {url}  ({note})")
+        rows.append((state, url, note))
+        print(f"{state:8} {url}  ({note})")
+
+    failed = [r for r in rows if r[0] == "FAIL"]
+    unknown = [r for r in rows if r[0] == "UNKNOWN"]
 
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as f:
-            f.write("## Links in README.md\n\n| Ergebnis | Link | Notiz |\n"
-                    "|---|---|---|\n")
-            for mark, url, note in rows:
-                f.write(f"| {mark} | {url} | {note} |\n")
+            f.write(f"## Links in README.md\n\n**{len(rows)} Links: "
+                    f"{len(rows) - len(failed) - len(unknown)} PASS, "
+                    f"{len(failed)} FAIL, {len(unknown)} UNKNOWN**\n\n")
+            if unknown:
+                f.write("> [!WARNING]\n> UNKNOWN = nicht zuverlaessig "
+                        "pruefbar, bitte von Hand ansehen:\n")
+                for _, url, note in unknown:
+                    f.write(f"> - {url} ({note})\n")
+                f.write("\n")
+            f.write("| Status | Link | Notiz |\n|---|---|---|\n")
+            for state, url, note in rows:
+                f.write(f"| {state} | {url} | {note} |\n")
 
-    print(f"\n{len(rows)} Links, {broken} defekt, {unconfirmed} unbestaetigt")
-    return 1 if broken else 0
+    print(f"\n{len(rows)} Links, {len(failed)} FAIL, {len(unknown)} UNKNOWN")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
