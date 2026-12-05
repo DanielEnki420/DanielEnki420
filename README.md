@@ -16,7 +16,9 @@ them myself, on a Raspberry Pi 5 in my living room: 35 containers, more than
 The setup from my living room as a project anyone can install. Every night it
 restores selected service backups on trial and checks them, monitors ask whether
 each service does its job, the defaults are hardened and every release tag is
-signed. Early stage, Raspberry Pi 5 only. Pi-hole with
+signed. An off-site snapshot counts as complete only when every data folder
+is provably in it, and the restore command in the docs is tested word for
+word against a real restic repository. Early stage, Raspberry Pi 5 only. Pi-hole with
 Unbound, Prometheus, [Perses](https://perses.dev), Uptime Kuma, Portainer and a
 Samba NAS, optionally Immich and Vaultwarden — all from one plain `KEY=VALUE`
 file. Shell and the Python standard library, no build step, open-source
@@ -221,13 +223,13 @@ Every feature was tested on my two cats. They remain unconvinced.
 ## Where the numbers come from
 
 1. **35 containers, more than 1,000 automated tests:** measured on my Raspberry
-   Pi on 1 December 2026 — 35 running containers, and 1,165 tests passed in
+   Pi on 5 December 2026 — 35 running containers, and 1,367 tests passed in
    the test suite of my homelab repository, which runs before every push. That
    repository is private, so these two numbers cannot be checked from outside.
 2. **2,200+ domains:** counted in the lists that
    [dns-blocklist-builder](https://github.com/DanielEnki420/dns-blocklist-builder)
    generates ([`lists/manifest.json`](https://github.com/DanielEnki420/dns-blocklist-builder/blob/main/lists/manifest.json)):
-   2,275 domains on 30 November 2026. The number changes with every update.
+   2,477 domains on 5 December 2026. The number changes with every update.
 
 Versions are the latest releases. A weekly check in this repo reports when a
 version here is out of date or the domain count drops below the figure above.
