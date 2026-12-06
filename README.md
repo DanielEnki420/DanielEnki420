@@ -223,13 +223,13 @@ Every feature was tested on my two cats. They remain unconvinced.
 ## Where the numbers come from
 
 1. **35 containers, more than 1,000 automated tests:** measured on my Raspberry
-   Pi on 5 December 2026 — 35 running containers, and 1,367 tests passed in
+   Pi on 6 December 2026 — 35 running containers, and 1,370 tests passed in
    the test suite of my homelab repository, which runs before every push. That
    repository is private, so these two numbers cannot be checked from outside.
 2. **2,200+ domains:** counted in the lists that
    [dns-blocklist-builder](https://github.com/DanielEnki420/dns-blocklist-builder)
    generates ([`lists/manifest.json`](https://github.com/DanielEnki420/dns-blocklist-builder/blob/main/lists/manifest.json)):
-   2,477 domains on 5 December 2026. The number changes with every update.
+   2,527 domains on 6 December 2026. The number changes with every update.
 
 Versions are the latest releases. A weekly check in this repo reports when a
 version here is out of date or the domain count drops below the figure above.
