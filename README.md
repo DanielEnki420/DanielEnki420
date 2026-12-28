@@ -69,7 +69,7 @@ Anmeldung.
 
 <a href="https://danielenki420.github.io/ferrum-nova/"><b>&rarr; Play now / Jetzt spielen</b></a> ·
 <a href="https://github.com/DanielEnki420/ferrum-nova"><b>&rarr; Repository</b></a> ·
-<code>Rust</code> <code>Bevy</code> <code>WebAssembly</code> · MIT · <!-- release: ferrum-nova -->v0.2.0
+<code>Rust</code> <code>Bevy</code> <code>WebAssembly</code> · MIT · <!-- release: ferrum-nova -->v0.4.5
 
 ## Growing
 
