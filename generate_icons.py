@@ -191,6 +191,20 @@ def funnel():
     return "".join(p)
 
 
+def flask():
+    """enkilab — Erlenmeyerkolben mit Fuellstand und drei Blasen.
+
+    Nicht das Emblem der Website: das ist auf 72px zu fein gezeichnet.
+    """
+    p = ['<path d="M52,28 V50 L30,92 A6,6 0 0,0 36,99 H84 '
+         'A6,6 0 0,0 90,92 L68,50 V28"/>',
+         '<path d="M46,28 H74" stroke-linecap="round"/>',
+         '<path d="M40,74 C48,69 54,79 62,74 C69,70 74,77 80,73"/>']
+    for px, py, r in ((52, 88, 3.5), (66, 85, 2.8), (60, 62, 2.4)):
+        p.append(f'<circle cx="{px}" cy="{py}" r="{r}"/>')
+    return "".join(p)
+
+
 ICONS = {
     "dns-blocklist": funnel,
     "correctness-checks": hollow_check,
@@ -202,6 +216,7 @@ ICONS = {
     "soil-coco": soil,
     "katzen": cat_wave,
     "apple-notes": notes_to_page,
+    "enkilab": flask,
 }
 
 
