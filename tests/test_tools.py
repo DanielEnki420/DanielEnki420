@@ -7,6 +7,7 @@ Zahl, kaputte SVG, ...) und prueft, dass das Werkzeug ihn meldet.
 """
 
 import contextlib
+import datetime
 import importlib.util
 import io
 import json
@@ -73,7 +74,9 @@ class ClaimsTest(TempRepo):
 
     def run_claims(self, readme=README_CLAIMS, tag="v0.3.1",
                    domains=2332, source_error=None):
-        self.write("README.md", readme)
+        # Mit Projektlink: hier geht es um Zahlen, nicht um Vollstaendigkeit.
+        self.write("README.md", readme
+                   + "https://github.com/DanielEnki420/decolab\n")
 
         def get_json(url, api=False):
             if source_error:
@@ -87,7 +90,9 @@ class ClaimsTest(TempRepo):
                 "dns-domains": ("https://example.invalid/manifest.json",
                                 lambda d: d["domains"]
                                 if isinstance(d, dict) else d)}
-            return run_quiet(self.mod.main)
+            with mock.patch.object(self.mod, "public_repos",
+                                   return_value={"decolab"}):
+                return run_quiet(self.mod.main)
 
     def test_current_values_pass(self):
         code, out = self.run_claims()
@@ -152,6 +157,151 @@ class ClaimsTest(TempRepo):
         os.environ["GITHUB_STEP_SUMMARY"] = str(summary)
         self.run_claims(tag="v9.9.9")
         self.assertIn("FEHLER: decolab", summary.read_text())
+
+
+class FactsTest(TempRepo):
+    """fact-Marken, Messdatum, fehlende Repos und --fix."""
+
+    module = "check_claims"
+    LINK = "https://github.com/DanielEnki420/decolab\n"
+
+    def run_main(self, readme, texts=None, repos=("decolab",), tag=None,
+                 today="2026-12-31"):
+        self.write("README.md", readme)
+
+        def get_text(url):
+            for part, value in (texts or {}).items():
+                if part in url:
+                    if isinstance(value, Exception):
+                        raise value
+                    return value
+            raise AssertionError(f"unerwartete URL {url}")
+
+        def public_repos():
+            if isinstance(repos, Exception):
+                raise repos
+            return set(repos)
+
+        with mock.patch.object(self.mod, "get_text", side_effect=get_text), \
+             mock.patch.object(self.mod, "public_repos",
+                               side_effect=public_repos), \
+             mock.patch.object(self.mod, "latest_release", return_value=tag):
+            day = datetime.date.fromisoformat(today)
+            return run_quiet(lambda: self.mod.main(day))
+
+    FACTS = ("<!-- fact: dwc-brands -->13 <!-- fact: soil-makers -->21 "
+             "<!-- fact: soil-plans -->31 <!-- fact: dns-categories -->2\n"
+             + LINK)
+    TEXTS = {"dwc-grower": "- **13 Dünger-Marken für DWC**",
+             "soil-coco": "für **21 Hersteller in 31 Plänen** (Erde)",
+             "manifest.json": '{"categories": {"a": 1, "b": 2}}'}
+
+    def test_correct_facts_pass(self):
+        code, out = self.run_main(self.FACTS, self.TEXTS)
+        self.assertEqual(code, 0, out)
+        for name in ("dwc-brands: 13", "soil-makers: 21", "soil-plans: 31",
+                     "dns-categories: 2"):
+            self.assertIn(f"ok    {name}", out)
+
+    def test_each_wrong_fact_fails(self):
+        for old, new, name in (("13", "14", "dwc-brands"),
+                               ("21", "20", "soil-makers"),
+                               ("31", "32", "soil-plans"),
+                               (">2\n", ">3\n", "dns-categories")):
+            with self.subTest(name):
+                code, out = self.run_main(self.FACTS.replace(old, new),
+                                          self.TEXTS)
+                self.assertEqual(code, 1)
+                self.assertEqual(out.count("FEHLER"), 1, out)
+                self.assertIn(f"FEHLER  {name}: README sagt", out)
+
+    def test_changed_wording_in_source_fails(self):
+        code, out = self.run_main(
+            self.FACTS, {**self.TEXTS, "dwc-grower": "dreizehn Marken"})
+        self.assertEqual(code, 1)
+        self.assertIn("dwc-brands: Datenquelle nicht lesbar", out)
+
+    def test_unreachable_fact_source_fails(self):
+        code, out = self.run_main(
+            self.FACTS,
+            {**self.TEXTS, "soil-coco": urllib.error.URLError("weg")})
+        self.assertEqual(code, 1)
+        self.assertIn("soil-plans: Datenquelle nicht lesbar", out)
+
+    def test_unknown_fact_fails(self):
+        code, out = self.run_main("<!-- fact: neu -->5\n" + self.LINK)
+        self.assertEqual(code, 1)
+        self.assertIn("neu: keine Datenquelle", out)
+
+    def test_measured_age_limits(self):
+        for today, code_expected, word in (
+                ("2026-12-31", 0, "ok    Messung"),
+                ("2027-03-01", 0, "ok    Messung"),        # 60 Tage
+                ("2027-03-02", 0, "HINWEIS Messung"),      # 61
+                ("2027-04-30", 0, "HINWEIS Messung"),      # 120
+                ("2027-05-01", 1, "neu messen"),           # 121
+                ("2026-12-30", 1, "in der Zukunft")):
+            with self.subTest(today):
+                code, out = self.run_main(
+                    "<!-- measured: 2026-12-31 -->\n" + self.LINK,
+                    today=today)
+                self.assertEqual(code, code_expected, out)
+                self.assertIn(word, out)
+
+    def test_invalid_measured_date_fails(self):
+        code, out = self.run_main("<!-- measured: gestern -->\n" + self.LINK)
+        self.assertEqual(code, 1)
+        self.assertIn("Messdatum nicht lesbar: gestern", out)
+
+    def test_missing_public_repo_fails(self):
+        code, out = self.run_main(self.LINK, repos=("decolab", "enkilab"))
+        self.assertEqual(code, 1)
+        self.assertIn("enkilab: oeffentliches Repo fehlt im README", out)
+
+    def test_similar_repo_name_does_not_count(self):
+        code, out = self.run_main(self.LINK + self.LINK.strip() + "-alt\n",
+                                  repos=("decolab", "deco"))
+        self.assertEqual(code, 1)
+        self.assertIn("deco: oeffentliches Repo fehlt", out)
+
+    def test_unreadable_or_empty_repo_list_fails(self):
+        for repos in (urllib.error.URLError("weg"), ()):
+            with self.subTest(repr(repos)):
+                code, out = self.run_main(self.LINK, repos=repos)
+                self.assertEqual(code, 1)
+                self.assertIn("Liste der oeffentlichen Repos", out)
+
+    def test_public_repos_filters_and_reads_all_pages(self):
+        def repo(name, **kw):
+            return {"name": name, "fork": False, "archived": False,
+                    "private": False, **kw}
+        pages = {1: [repo(f"r{i}") for i in range(100)],
+                 2: [repo("letztes"), repo("fork", fork=True),
+                     repo("alt", archived=True), repo("geheim", private=True),
+                     repo("DanielEnki420")]}
+
+        def get_json(url, api=False):
+            return pages[int(url.rsplit("=", 1)[1])]
+        with mock.patch.object(self.mod, "get_json", side_effect=get_json):
+            names = self.mod.public_repos()
+        self.assertEqual(names, {f"r{i}" for i in range(100)} | {"letztes"})
+
+    def test_fix_updates_only_versions(self):
+        before = ("a <!-- release: decolab -->v0.3.1, signed\n"
+                  "<!-- fact: dwc-brands -->13 v0.3.1\n")
+        self.write("README.md", before)
+        with mock.patch.object(self.mod, "latest_release",
+                               return_value="v0.10.0"):
+            run_quiet(self.mod.fix_versions)
+        self.assertEqual((self.tmp / "README.md").read_text(),
+                         before.replace("-->v0.3.1", "-->v0.10.0"))
+
+    def test_fix_keeps_version_without_release(self):
+        before = "<!-- release: decolab -->v0.3.1\n"
+        self.write("README.md", before)
+        with mock.patch.object(self.mod, "latest_release", return_value=None):
+            run_quiet(self.mod.fix_versions)
+        self.assertEqual((self.tmp / "README.md").read_text(), before)
 
 
 # ---------------------------------------------------------------- links
